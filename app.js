@@ -7825,3 +7825,17 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;');
 }
+
+window.VstepGetLiveAnswerKey = function (inputId) {
+  if (!inputId || typeof state === 'undefined' || !state.currentTopic) return null;
+  var m = String(inputId).match(/^trans-input-(.+)$/);
+  if (!m) return null;
+  var itemId = m[1];
+  var list = typeof getTopicSentencePracticeList === 'function'
+    ? getTopicSentencePracticeList(state.currentTopic, state.transLevel)
+    : [];
+  var item = list.find(function (q) { return String(q.id) === String(itemId); });
+  if (!item || !item.en) return null;
+  var answers = [item.en].concat(Array.isArray(item.accept) ? item.accept : []).map(function (x) { return String(x || '').trim(); }).filter(Boolean);
+  return answers.length ? { answers: answers, prompt: item.vi || '' } : null;
+};
